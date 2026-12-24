@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
             if (!std::strncmp(line, "; FEATURE:", 10) || !std::strncmp(line, ";TYPE:", 6))
                 skirt = std::strstr(line, "Skirt") || std::strstr(line, "SKIRT");
             if (!std::strncmp(line, ";LAYER_CHANGE", 13) || !std::strncmp(line, "; CHANGE_LAYER", 14)
-                || !std::strncmp(line, ";LAYER:", 7)) ++layers;
+                || !std::strncmp(line, ";LAYER:", 7) || !std::strncmp(line, "; LAYER ", 8)) ++layers;
             if (layers || !std::strncmp(line, "; Change Object", 15)) started = true;
             continue;
         }

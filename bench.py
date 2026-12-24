@@ -12,7 +12,7 @@ from threading import Timer
 
 from slicers import MAC, PLATE, SLICERS, command
 
-NAME, RUNNER, TRIALS, REFERENCE = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+NAMES, RUNNER, TRIALS, REFERENCE = sys.argv[1].split(','), sys.argv[2], int(sys.argv[3]), sys.argv[4]
 PLATES = [int(p) for p in sys.argv[5].split(',')]
 REFERENCE_PLATE = 4
 
@@ -102,7 +102,7 @@ subprocess.run(['c++', '-O3', '-std=c++17', '../plate_check.cpp', '-o', 'check-p
 results = Path('results')
 results.mkdir(exist_ok=True)
 machine = hardware()
-machine.update(runner=RUNNER, slicer=NAME)
+machine.update(runner=RUNNER, slicer=','.join(NAMES))
 print(json.dumps(machine, indent=2), flush=True)
 (results / 'hardware.json').write_text(json.dumps(machine))
 failed = False
@@ -110,7 +110,8 @@ with open(results / 'results.csv', 'w', newline='') as f:
     writer = csv.DictWriter(f, fieldnames=FIELDS, lineterminator='\n')
     writer.writeheader()
     for trial in range(TRIALS + 1):
-        jobs = [(NAME, p, 'slicer') for p in PLATES]
+        order = NAMES[trial % len(NAMES):] + NAMES[:trial % len(NAMES)]
+        jobs = [(name, p, 'slicer') for p in PLATES for name in order]
         if REFERENCE != 'none':
             jobs.append((REFERENCE, REFERENCE_PLATE, 'reference'))
         for name, plate, role in jobs:
@@ -124,7 +125,7 @@ with open(results / 'results.csv', 'w', newline='') as f:
             if not row['valid'] or row['exit']:
                 failed = True
                 print(output.with_name('log').read_bytes()[-3000:].decode(errors='replace'), flush=True)
-            print(role, trial, plate, row['wall_s'], row['cpu_s'], row['steal_pct'], row['valid'], flush=True)
+            print(name, role, trial, plate, row['wall_s'], row['cpu_s'], row['steal_pct'], row['valid'], flush=True)
             writer.writerow(row)
             f.flush()
             output.unlink(missing_ok=True)

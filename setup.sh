@@ -10,23 +10,23 @@ download() (
     url=$2
     mkdir -p "$name"
     cd "$name"
-    curl -fsSL --retry 5 --retry-all-errors "$url" -o package
-    python3 -c 'import hashlib,sys; print(hashlib.sha256(open("package","rb").read()).hexdigest(), sys.argv[1])' "$url" | tee -a ../downloads/sha256.txt
+    curl -fsSL --retry 5 --retry-all-errors "$url" -o download.bin
+    python3 -c 'import hashlib,sys; print(hashlib.sha256(open("download.bin","rb").read()).hexdigest(), sys.argv[1])' "$url" | tee -a ../downloads/sha256.txt
     case "$url" in
         *.AppImage)
-            chmod +x package
-            ./package --appimage-extract >/dev/null
+            chmod +x download.bin
+            ./download.bin --appimage-extract >/dev/null
             ;;
         *.dmg)
-            hdiutil attach -nobrowse -readonly -mountpoint mount package >/dev/null
+            hdiutil attach -nobrowse -readonly -mountpoint mount download.bin >/dev/null
             cp -R mount/*.app .
             hdiutil detach mount >/dev/null
             ;;
-        *.tar.zip) unzip -p package | tar xf - ;;
-        *.zip) unzip -q package ;;
-        *) tar xzf package ;;
+        *.tar.zip) unzip -p download.bin | tar xf - ;;
+        *.zip) unzip -q download.bin ;;
+        *) tar xzf download.bin ;;
     esac
-    rm package
+    rm download.bin
 )
 
 github=https://github.com

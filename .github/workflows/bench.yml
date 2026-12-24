@@ -72,7 +72,7 @@ jobs:
           path: work/nine
       - name: Benchmark
         run: python3 bench.py ${{ matrix.slicer }} ${{ matrix.runner }} ${{ inputs.trials }} ${{ matrix.reference }} ${{ inputs.plates }}
-      - run: cp work/downloads/sha256.txt work/results/
+      - run: mkdir -p work/results && cp work/downloads/sha256.txt work/results/
         if: always()
       - uses: actions/upload-artifact@v7
         if: always()
