@@ -79,7 +79,7 @@ def validate(output, name, plate):
     elif name == 'gladius':
         reported = None
     else:
-        found = re.search(rb'; (?:filament used|total filament length) \[mm\] [=:] ([\d.]+)', raw)
+        found = re.search(rb'; (?:filament used \[mm\] =|total filament length \[mm\] :|filament used:) ([\d.]+)', raw)
         reported = float(found[1]) * math.pi * 0.875**2
     boxes = (folder / 'boxes.txt').read_text().splitlines()
     height = max(float(b.split()[-1]) for b in boxes)

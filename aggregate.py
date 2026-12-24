@@ -31,7 +31,7 @@ for folder in sorted(Path(sys.argv[1]).iterdir()):
     ref = f'{median(reference):.2f} s' if reference else ''
     table.append((wall, f"| {own[0]['slicer']} {own[0]['version']} | {machine['runner']} | {machine['cpu']}, {machine['cores']} cores, {machine['ram_gib']} GiB | {wall:.2f} s | {spread:.1f}% | {cpu:.1f} s | {rss:.2f} GiB | {ref} | {steal:.2f}% | {good}/{len(own)} |"))
 print('\n'.join(lines + [line for _, line in sorted(table)]))
-with open('all.csv', 'w', newline='') as f:
+with open('ci-slicer-matrix.csv', 'w', newline='') as f:
     writer = csv.DictWriter(f, fieldnames=everything[0], lineterminator='\n')
     writer.writeheader()
     writer.writerows(everything)

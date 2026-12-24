@@ -93,5 +93,5 @@ jobs:
       - run: python3 aggregate.py results | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
-          name: all-results
-          path: all.csv
+          name: ci-slicer-matrix
+          path: ci-slicer-matrix.csv
